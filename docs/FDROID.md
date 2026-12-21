@@ -27,7 +27,7 @@ This is a disabled/example placeholder, not a usable production donation address
 
 ## Source integration and build example
 
-`examples/fdroid/metadata.example.yml` is a **disabled template for a host app**, not valid submission-ready metadata. Replace repository URL, app identity, version/code and full immutable host commit hash. Include the source submodule with its reviewed gitlink commit. Use a public HTTPS submodule URL; a local workstation path or authenticated SSH URL will not work for F-Droid.
+`examples/fdroid/metadata.example.yml` is a **disabled template for a host app**, not valid submission-ready metadata. Replace repository URL, app identity, the host’s actual license, version/code and full immutable host commit hash. The template’s MIT value does not change or replace an existing host app’s license. Include the source submodule with its reviewed gitlink commit. Use a public HTTPS submodule URL; a local workstation path or authenticated SSH URL will not work for F-Droid.
 
 ```yaml
 Builds:

@@ -2,7 +2,7 @@
 
 ## Source submodule
 
-Use the approved public Git URL after publication. For a local-only trial from a sibling host repository, `git submodule add ../opensource-support vendor/opensource-support` is also possible; a relative local URL is not sufficient for a public F-Droid build. Do not add a submodule to unrelated repositories without requesting that integration.
+Use the approved public Git URL after publication. The local consumer test uses an absolute filesystem source path in an unpublished scratch host. Do not copy that local path into a public host: relative submodule URLs can resolve against the host remote, while filesystem paths do not work for public F-Droid builds. Use the approved public HTTPS module URL for committed host integration. Do not add a submodule to unrelated repositories without requesting that integration.
 
 ```sh
 git submodule add YOUR_PUBLIC_REPOSITORY_URL vendor/opensource-support
@@ -58,7 +58,7 @@ dependencies { implementation project(':opensource-support') }
 android { bundle { language { enableSplit = false } } }
 ```
 
-Minimum API 24. The library compiles against API 37 with Java 17 and Build Tools 37.0.0. Provide an Activity-themed Context for UI, especially dialogs. No manifest Activity/Service/Receiver, INTERNET permission or provider SDK is required. Library manifest package-visibility queries are merged for browser discovery; these are not runtime permissions and do not enumerate all packages. APK-only distribution includes all locales automatically. AAB hosts must disable language splitting as above so configured/default/English resources remain available offline; no Play Core language download library is used.
+Minimum API 24. The library compiles against API 37 with Java 17 and Build Tools 37.0.0. Provide an Activity-themed Context for UI, especially dialogs. No manifest Activity/Service/Receiver, INTERNET permission or provider SDK is required. Library manifest package-visibility queries are merged for browser discovery; these are not runtime permissions and do not enumerate all packages. Keep every enabled language and English in packaged resources; do not strip them using resourceConfigurations/resConfigs. APK-only distribution includes all locales automatically unless the host filters resources. AAB hosts must disable language splitting as above so configured/default/English resources remain available offline; no Play Core language download library is used.
 
 ## Host-owned build configuration
 
@@ -98,3 +98,5 @@ Recreate SupportUi and its views when host locale, theme or Activity configurati
 Initialize pinned submodules, install pinned SDK/JDK/Gradle prerequisites, then run the host's tests and assemble task. A first build may download development dependencies; use `--offline` after caches are populated to verify no further dependency downloads are needed. Runtime offline support is separate from build-cache availability.
 
 For F-Droid the host metadata must enable `submodules: true`, include the public configuration, and pin the host commit. See FDROID.md. A library AAR may be built for inspection, but source integration is the documented path.
+
+Browser handoff preserves an Activity host’s task for normal return navigation. When called with an application context, the gateway adds the required new-task flag. No activity-for-result, payment status or browser-return callback is used.
