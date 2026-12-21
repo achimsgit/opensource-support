@@ -107,12 +107,20 @@ public final class SupportDeviceTests extends Instrumentation {
             boolean available = new AndroidBrowserGateway(capture).open(java.net.URI.create(config.supportUrl));
             if (available) {
                 Intent intent = observed.get(); check(intent != null, "native startActivity invoked");
+                check((intent.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) == 0, "Activity context preserves its task for return navigation");
                 if (Intent.ACTION_CHOOSER.equals(intent.getAction())) intent = intent.getParcelableExtra(Intent.EXTRA_INTENT);
                 check(Intent.ACTION_VIEW.equals(intent.getAction()), "external ACTION_VIEW");
                 check(config.supportUrl.equals(intent.getDataString()), "URL unmodified");
                 check(intent.getExtras() == null, "no tracking/referrer extras");
                 check(intent.getPackage() != null, "browser package constrained");
             }
+            AtomicReference<Intent> applicationIntent = new AtomicReference<>();
+            Context applicationCapture = new ContextWrapper(context.getApplicationContext()) {
+                @Override public void startActivity(Intent intent) { applicationIntent.set(intent); }
+            };
+            boolean applicationAvailable = new AndroidBrowserGateway(applicationCapture).open(java.net.URI.create(config.supportUrl));
+            check(applicationAvailable == available, "Activity and application contexts discover the same browser");
+            if (applicationAvailable) check((applicationIntent.get().getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0, "application context adds required task flag");
             Context missing = new ContextWrapper(context) {
                 @Override public void startActivity(Intent intent) { throw new ActivityNotFoundException(); }
             };

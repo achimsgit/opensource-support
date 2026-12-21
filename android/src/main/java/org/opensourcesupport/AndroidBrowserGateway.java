@@ -2,6 +2,8 @@ package org.opensourcesupport;
 
 import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -44,7 +46,14 @@ public final class AndroidBrowserGateway implements SupportOpener.BrowserGateway
                 chosen.putExtra(Intent.EXTRA_INITIAL_INTENTS, choices.subList(1, choices.size()).toArray(new Parcelable[0]));
             }
             // No referrer, package IDs, device data, tracking extras or activity-for-result.
-            chosen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            // Preserve normal Back navigation for Activity hosts. Application contexts need a new task.
+            Context owner = context;
+            while (owner instanceof ContextWrapper && !(owner instanceof Activity)) {
+                Context base = ((ContextWrapper) owner).getBaseContext();
+                if (base == owner) break;
+                owner = base;
+            }
+            if (!(owner instanceof Activity)) chosen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(chosen);
             return true;
         } catch (ActivityNotFoundException | SecurityException exception) { return false; }
