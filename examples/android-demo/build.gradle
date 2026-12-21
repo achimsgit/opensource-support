@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    enableKotlin = false
+    namespace = 'org.opensourcesupport.demo'
+    compileSdk = 37
+    buildToolsVersion = '37.0.0'
+    defaultConfig {
+        applicationId = 'org.opensourcesupport.demo'
+        minSdk = 24
+        targetSdk = 37
+        versionCode = 1
+        versionName = '0.1.0'
+        testInstrumentationRunner = 'org.opensourcesupport.SupportDeviceTests'
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    bundle { language { enableSplit = false } }
+    lint { abortOnError = true; warningsAsErrors = true; lintConfig = file('../../lint.xml') }
+}
+dependencies { implementation project(':opensource-support') }

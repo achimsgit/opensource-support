@@ -1,0 +1,10 @@
+{
+  "buymeacoffee": ["buymeacoffee.com", "www.buymeacoffee.com"],
+  "ko-fi": ["ko-fi.com", "www.ko-fi.com"],
+  "liberapay": ["liberapay.com", "www.liberapay.com"],
+  "opencollective": ["opencollective.com", "www.opencollective.com"],
+  "stripe": ["buy.stripe.com", "donate.stripe.com"],
+  "paypal": ["paypal.com", "www.paypal.com", "paypal.me", "www.paypal.me"],
+  "itchio": ["itch.io", "*.itch.io"],
+  "custom": []
+}

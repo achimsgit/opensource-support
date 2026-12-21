@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "studioName": "Preview Studio",
+  "developerAlias": "Preview Developer",
+  "supportProvider": "buymeacoffee",
+  "supportUrl": "https://buymeacoffee.com/preview-not-a-real-profile",
+  "supportButtonLabel": {},
+  "supportIcon": "beer",
+  "supportEnabled": true,
+  "defaultLanguage": "en",
+  "enabledLanguages": ["en", "de", "fr", "it", "es"],
+  "showHumorousMessage": true,
+  "humorousMessage": {}
+}

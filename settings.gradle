@@ -1,0 +1,11 @@
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'opensource-support'
+include ':opensource-support', ':android-demo'
+project(':opensource-support').projectDir = file('android')
+project(':android-demo').projectDir = file('examples/android-demo')

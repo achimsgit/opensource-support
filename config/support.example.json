@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "studioName": "YOUR_STUDIO_NAME",
+  "developerAlias": "YOUR_ALIAS",
+  "supportProvider": "buymeacoffee",
+  "supportUrl": "https://buymeacoffee.com/YOUR_USERNAME",
+  "supportButtonLabel": {},
+  "supportIcon": "beer",
+  "supportEnabled": false,
+  "defaultLanguage": "en",
+  "enabledLanguages": ["en", "de", "fr", "it", "es"],
+  "showHumorousMessage": true,
+  "humorousMessage": {}
+}

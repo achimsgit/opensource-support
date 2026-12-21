@@ -1,0 +1,126 @@
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+plugins { id 'com.android.library' }
+
+abstract class SupportResourcesTask extends DefaultTask {
+    @OutputDirectory abstract DirectoryProperty getOutputDirectory()
+    @javax.inject.Inject abstract FileSystemOperations getFileSystemOperations()
+}
+
+def moduleRoot = projectDir.parentFile
+def configFile = providers.gradleProperty('opensourceSupportConfig')
+    .map { rootProject.file(it) }.getOrElse(new File(moduleRoot, 'config/support.example.json'))
+def translationsDir = new File(moduleRoot, 'translations')
+def generatedRes = layout.buildDirectory.dir('generated/support/res')
+def generatedBuildRoot = layout.buildDirectory.get().asFile.canonicalFile
+
+// Local, deterministic resource generation. Never contacts a provider or evaluates config as code.
+def generateSupportResources = tasks.register('generateSupportResources', SupportResourcesTask) {
+    outputDirectory.set(generatedRes)
+    inputs.file(configFile)
+    inputs.file(new File(moduleRoot, 'config/providers.json'))
+    inputs.dir(translationsDir)
+    doLast {
+        def parser = new JsonSlurper()
+        def config = parser.parse(configFile, 'UTF-8')
+        def expected = parser.parse(new File(moduleRoot, 'config/support.example.json'), 'UTF-8')
+        if (!(config instanceof Map) || config.keySet() != expected.keySet()) {
+            throw new GradleException('Support configuration must contain exactly the documented schemaVersion 1 fields')
+        }
+        expected.each { key, value ->
+            def validType = value instanceof Boolean ? config[key] instanceof Boolean :
+                value instanceof Map ? config[key] instanceof Map :
+                value instanceof List ? config[key] instanceof List :
+                value instanceof Number ? config[key] instanceof Number : config[key] instanceof String
+            if (!validType) throw new GradleException("Invalid support configuration type: ${key}")
+        }
+        if (config.schemaVersion != 1) throw new GradleException('Unsupported support schema')
+        def languages = translationsDir.listFiles().findAll { it.name.endsWith('.json') }
+            .collect { it.name.replace('.json', '') }.sort()
+        if (!languages.every { it ==~ /[a-z]{2,3}/ }) throw new GradleException('Translation filenames must be base language codes')
+        if (!config.enabledLanguages || config.enabledLanguages.toSet().size() != config.enabledLanguages.size() ||
+            !languages.containsAll(config.enabledLanguages) || !config.enabledLanguages.contains('en') ||
+            !config.enabledLanguages.contains(config.defaultLanguage)) throw new GradleException('Invalid enabled/default languages; English is required')
+        if (!(config.supportIcon in ['beer', 'coffee', 'tea', 'heart'])) throw new GradleException('Unknown support icon')
+        def registry = parser.parse(new File(moduleRoot, 'config/providers.json'), 'UTF-8')
+        if (!registry.containsKey(config.supportProvider)) throw new GradleException('Unknown support provider')
+        ['studioName', 'developerAlias', 'supportUrl'].each { key ->
+            if (config[key].length() > 2048) throw new GradleException("Support field too long: ${key}")
+        }
+        ['supportButtonLabel', 'humorousMessage'].each { key ->
+            config[key].each { lang, value ->
+                if (!languages.contains(lang) || !(value instanceof String) || !value.trim() || value.length() > 1000)
+                    throw new GradleException("Invalid localized override: ${key}")
+            }
+        }
+        if (config.supportEnabled) {
+            def url = config.supportUrl
+            def uri
+            try { uri = new URI(url) } catch (Exception ignored) { throw new GradleException('Invalid support URL') }
+            def host = uri.host?.toLowerCase(Locale.ROOT)
+            def placeholder = url.toUpperCase(Locale.ROOT) =~ /YOUR_|PLACEHOLDER|CHANGEME|REPLACE_ME/
+            def validHost = host && host ==~ /[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,63}/
+            def reserved = host && (host == 'localhost' || ['.localhost', '.invalid', '.test', '.local', '.example'].any { host.endsWith(it) } ||
+                ['example.com','example.net','example.org'].any { host == it || host.endsWith('.' + it) })
+            def hosts = registry[config.supportProvider]
+            def allowed = config.supportProvider == 'custom' || hosts.any { it.startsWith('*.') ? host?.endsWith(it.substring(1)) : host == it }
+            if (uri.scheme != 'https' || !validHost || reserved || placeholder || !allowed ||
+                uri.rawUserInfo != null || uri.rawQuery != null || uri.rawFragment != null ||
+                !(uri.port in [-1, 443]) || url != url.trim() || !(url ==~ /[\x21-\x7e]+/) ||
+                !uri.rawPath || uri.rawPath == '/') throw new GradleException('Enabled support requires a reviewed, static production HTTPS page without credentials, query or fragment')
+            if ([config.studioName, config.developerAlias].any { !it.trim() || it.toUpperCase(Locale.ROOT).contains('YOUR_') })
+                throw new GradleException('Configure approved public studio and alias before enabling support')
+        }
+        def encodedConfig = JsonOutput.toJson(config) + '\n'
+        def encodedRegistry = JsonOutput.toJson(registry) + '\n'
+        if (encodedConfig.getBytes('UTF-8').length > 32768 || encodedRegistry.getBytes('UTF-8').length > 32768)
+            throw new GradleException('Support configuration/registry exceeds the runtime resource limit')
+        def out = generatedRes.get().asFile.canonicalFile
+        if (out == generatedBuildRoot || !out.toPath().startsWith(generatedBuildRoot.toPath()))
+            throw new GradleException('Generated support output must stay inside the module build directory')
+        // Only this task's own output tree; no source files are removed.
+        fileSystemOperations.delete { delete(out) }
+        new File(out, 'raw').mkdirs()
+        new File(out, 'raw/oss_support_config.json').setText(encodedConfig, 'UTF-8')
+        new File(out, 'raw/oss_support_providers.json').setText(encodedRegistry, 'UTF-8')
+        def english = parser.parse(new File(translationsDir, 'en.json'), 'UTF-8')
+        def escape = { String s -> s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+            .replace('\\', '\\\\').replace("'", "\\'").replace('"', '\\"').replace('\n', '\\n') }
+        languages.each { lang ->
+            def strings = parser.parse(new File(translationsDir, lang + '.json'), 'UTF-8')
+            if (!english.keySet().containsAll(strings.keySet())) throw new GradleException("Unknown translation keys: ${lang}")
+            def dir = new File(out, lang == 'en' ? 'values' : 'values-' + lang)
+            dir.mkdirs()
+            def entries = english.keySet().sort().collect { key ->
+                def value = strings[key] ?: english[key]
+                if (!(value instanceof String)) throw new GradleException("Invalid translation: ${lang}/${key}")
+                '  <string name="oss_support_' + key + '" formatted="false">' + escape(value) + '</string>'
+            }
+            if (lang == 'en') entries.add('  <string name="oss_support_available_languages" translatable="false">' + languages.join(',') + '</string>')
+            new File(dir, 'strings.xml').setText('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' + entries.join('\n') + '\n</resources>\n', 'UTF-8')
+        }
+    }
+}
+
+android {
+    enableKotlin = false
+    namespace = 'org.opensourcesupport'
+    compileSdk = 37
+    buildToolsVersion = '37.0.0'
+    defaultConfig { minSdk = 24 }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    lint { abortOnError = true; warningsAsErrors = true; lintConfig = file('../lint.xml') }
+    testOptions { unitTests.returnDefaultValues = false }
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    variant.sources.res.addGeneratedSourceDirectory(generateSupportResources) { it.outputDirectory }
+}
+dependencies {
+    // Test-only FLOSS libraries. The shipped library has zero external runtime dependencies.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
+tasks.withType(Test).configureEach {
+    systemProperty 'support.moduleRoot', moduleRoot.absolutePath
+}

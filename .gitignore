@@ -1,0 +1,14 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.cache/
+artifacts/
+config/support.local.json
+*.keystore
+*.jks
+*.apk
+*.aar
+__pycache__/
+*.pyc

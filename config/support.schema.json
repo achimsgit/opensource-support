@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "opensource-support configuration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "studioName",
+    "developerAlias",
+    "supportProvider",
+    "supportUrl",
+    "supportButtonLabel",
+    "supportIcon",
+    "supportEnabled",
+    "defaultLanguage",
+    "enabledLanguages",
+    "showHumorousMessage",
+    "humorousMessage"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "studioName": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "developerAlias": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "supportProvider": {
+      "enum": [
+        "buymeacoffee",
+        "ko-fi",
+        "liberapay",
+        "opencollective",
+        "stripe",
+        "paypal",
+        "itchio",
+        "custom"
+      ]
+    },
+    "supportUrl": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "supportButtonLabel": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z]{2,3}$": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "supportIcon": {
+      "enum": [
+        "beer",
+        "coffee",
+        "tea",
+        "heart"
+      ]
+    },
+    "supportEnabled": {
+      "type": "boolean"
+    },
+    "defaultLanguage": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}$"
+    },
+    "enabledLanguages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}$"
+      },
+      "contains": {
+        "const": "en"
+      }
+    },
+    "showHumorousMessage": {
+      "type": "boolean"
+    },
+    "humorousMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z]{2,3}$": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "$comment": "Shape validation only. Gradle and SupportConfig enforce provider host, URL security, available/default languages and activation semantics."
+}
