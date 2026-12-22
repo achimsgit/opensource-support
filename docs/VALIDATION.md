@@ -31,6 +31,6 @@ A separate unpublished native Android consumer was committed locally, cloned wit
 
 ## Outstanding owner/release decisions
 
-Approved public studio name, developer alias, public repository URL/approval, production support profile and a public security contact. Default support remains disabled. No remote, public release, payment account or existing-app integration is configured.
+Approved public studio name, developer alias, production support profile and a public security contact remain outstanding. Public source repository: [https://github.com/achimsgit/opensource-support](https://github.com/achimsgit/opensource-support); source publication was explicitly authorized by the owner. Default support remains disabled. No tagged release, payment account or existing-app integration is configured.
 
 Before enabling a real profile: finish PRIVACY.md checks for profile/redirects/checkout/confirmation/receipt/statement and required disclosures. Before a host release: real-browser return flow, TalkBack/keyboard/switch, custom fonts/logo, rotation/landscape/insets and actual device checks. Translations are complete but would benefit from native-speaker review. No anonymity or F-Droid acceptance guarantee is made.

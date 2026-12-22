@@ -2,11 +2,11 @@
 
 ## Source submodule
 
-Use the approved public Git URL after publication. The local consumer test uses an absolute filesystem source path in an unpublished scratch host. Do not copy that local path into a public host: relative submodule URLs can resolve against the host remote, while filesystem paths do not work for public F-Droid builds. Use the approved public HTTPS module URL for committed host integration. Do not add a submodule to unrelated repositories without requesting that integration.
+Public source repository: [https://github.com/achimsgit/opensource-support](https://github.com/achimsgit/opensource-support). The local consumer test uses an absolute filesystem source path in an unpublished scratch host. Do not copy that local path into a public host: relative submodule URLs can resolve against the host remote, while filesystem paths do not work for public F-Droid builds. Use the approved public HTTPS module URL for committed host integration. Do not add a submodule to unrelated repositories without requesting that integration.
 
 ```sh
-git submodule add YOUR_PUBLIC_REPOSITORY_URL vendor/opensource-support
-git -C vendor/opensource-support checkout --detach FULL_REVIEWED_COMMIT_HASH
+git submodule add https://github.com/achimsgit/opensource-support.git vendor/opensource-support
+git -C vendor/opensource-support checkout --detach e699f40d684c9c3e0800924c6efbbed2104da2b8
 git add .gitmodules vendor/opensource-support
 git commit -m "Add pinned optional support module"
 ```
@@ -21,7 +21,7 @@ cd app
 git submodule update --init --recursive
 ```
 
-Update and pin a reviewed release:
+Update and pin a reviewed release after that release tag has actually been published (v0.1.0 is currently proposed only):
 
 ```sh
 git -C vendor/opensource-support fetch --tags origin

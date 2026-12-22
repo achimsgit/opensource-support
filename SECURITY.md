@@ -1,6 +1,6 @@
 # Security policy
 
-Initial development version: 0.1.0. No public remote, security mailbox or disclosure service is configured yet. The owner must designate an approved public security contact before publication; do not use or infer a private email address. Until then, report sanitized issues directly to the repository owner through the existing private collaboration channel.
+Initial development version: 0.1.0. Public source: [https://github.com/achimsgit/opensource-support](https://github.com/achimsgit/opensource-support). A dedicated private security mailbox/disclosure service is not configured. For non-sensitive, sanitized reports use the [issue tracker](https://github.com/achimsgit/opensource-support/issues). For sensitive reports, arrange a private channel with the repository owner before sending details; do not infer or use a private email address. The owner still needs to designate a public security contact.
 
 Do not post payment credentials, personal identities, raw checkout/receipt data or device information. Reports should describe the module version, affected URL/config rule and a minimal non-personal fixture. Never make a real payment, probe third-party systems or open another person's checkout to demonstrate an issue.
 

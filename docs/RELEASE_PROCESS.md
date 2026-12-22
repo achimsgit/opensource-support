@@ -2,7 +2,11 @@
 
 Use Semantic Versioning. VERSION is the library release version. Breaking configuration/public API/URL-policy changes require deliberate versioning; for 0.x releases a minor version can be breaking and must be documented. Published releases and tags are immutable. Hosts pin a reviewed full commit or release tag; a gitlink always records an exact commit.
 
-## Before the first public release
+## Current source publication
+
+The owner explicitly approved committing and pushing the project. Public source: [https://github.com/achimsgit/opensource-support](https://github.com/achimsgit/opensource-support), canonical branch `main`. This authorizes source publication; no release tag or binary release is created by that push. Keep the approved generic contributor commit identity and disabled support defaults.
+
+## Before the first tagged release
 
 1. Owner chooses an approved public studio, pseudonym, public Git author/committer identity, repository location and support profile. No personal identity is inferred from the workstation. MIT is selected for reusable source, documentation, translations and original artwork; preserve third-party notices.
 2. Owner completes PRIVACY.md checks for the real profile, redirects, checkout, confirmation, receipts and statements. Do not activate real payments during automated tests.
@@ -23,7 +27,7 @@ git log --format='%h %an <%ae> | %cn <%ce>'
 git diff --cached --check
 ```
 
-The placeholder email is non-deliverable. Choose a real public security contact separately before publishing. Do not add a remote with a personal identity embedded in its URL. Git remote URLs, repository owner/account profiles and author/committer metadata are all public review surfaces.
+The placeholder email is non-deliverable. A dedicated public security contact is still pending; use SECURITY.md for reporting guidance. Do not add a remote with a personal identity embedded in its URL. Git remote URLs, repository owner/account profiles and author/committer metadata are all public review surfaces.
 
 ## Authorized publication only
 

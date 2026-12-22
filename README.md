@@ -8,7 +8,7 @@ Native Android implementation: compact button, full support screen and dialog; E
 
 ## Status
 
-Version **0.1.0**, prepared locally for its first release. No public remote/release, production profile or F-Droid submission is configured. Support is **disabled by default**, and enabled placeholder URLs fail the build. The demo has an explicitly selected offline preview that cannot open a website. Do not copy its fictional profile URL into a real app.
+Source repository: [https://github.com/achimsgit/opensource-support](https://github.com/achimsgit/opensource-support). Version **0.1.0** is prepared for its first release; no release tag, production support profile or F-Droid submission is configured. Support is **disabled by default**, and enabled placeholder URLs fail the build. The demo has an explicitly selected offline preview that cannot open a website. Do not copy its fictional profile URL into a real app.
 
 ## Quick start
 
@@ -28,15 +28,15 @@ Outputs: `android/build/outputs/aar/opensource-support-release.aar` and `example
 
 ## Native Android integration
 
-Add the repository as a pinned submodule (replace the URL after approving publication):
+Add the public repository as a pinned submodule:
 
 ```sh
-git submodule add YOUR_PUBLIC_REPOSITORY_URL vendor/opensource-support
-git -C vendor/opensource-support checkout --detach v0.1.0
+git submodule add https://github.com/achimsgit/opensource-support.git vendor/opensource-support
+git -C vendor/opensource-support checkout --detach e699f40d684c9c3e0800924c6efbbed2104da2b8
 git add .gitmodules vendor/opensource-support
 ```
 
-`v0.1.0` is the proposed first release tag; until it exists, pin a reviewed full commit hash. In the host's `settings.gradle`:
+This pins the validated production-code commit. `v0.1.0` is the proposed first release tag and is not published yet; continue pinning a reviewed full commit hash until a release is approved. In the host's `settings.gradle`:
 
 ```groovy
 include ':opensource-support'
